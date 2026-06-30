@@ -133,11 +133,38 @@ print(
 )
 print("\nFINAL COLUMNS:")
 print(final_df.columns.tolist())
+print(
+    final_df[
+        final_df["ETH"].notna()
+    ][
+        ["date","ETH"]
+    ].head(10)
+)
+gold_check = (
+    final_df.groupby("date")["gold_price"]
+    .nunique()
+    .reset_index()
+)
 
+print(
+    gold_check[
+        gold_check["gold_price"] > 1
+    ]
+)
+inflation_check = (
+    final_df.groupby("date")["inflation_rate"]
+    .nunique()
+    .reset_index()
+)
+
+print(
+    inflation_check[
+        inflation_check["inflation_rate"] > 1
+    ]
+)
 # =========================================
 # SAVE RAW DATA
 # =========================================
-
 print("\nSaving RAW data...")
 
 final_df.to_csv(
@@ -152,48 +179,23 @@ print("RAW data saved!")
 # CLEANING
 # =========================================
 
-# Fill missing values
-final_df = final_df.ffill().bfill()
-
-# Remove duplicates
-final_df.drop_duplicates(inplace=True)
-
-# Sort data
-final_df.sort_values(
-    by=["symbol", "date"],
-    inplace=True
+# Gold
+final_df["gold_price"] = (
+    final_df["gold_price"]
+    .ffill()
+    .bfill()
 )
 
-# Reset index
-final_df.reset_index(
-    drop=True,
-    inplace=True
-)
-# Fill missing values
-final_df = final_df.ffill().bfill()
-
-# Remove duplicates
-final_df.drop_duplicates(inplace=True)
-
-# Sort data
-final_df.sort_values(
-    by=["symbol", "date"],
-    inplace=True
+# Inflation
+final_df["inflation_rate"] = (
+    final_df["inflation_rate"]
+    .ffill()
+    .bfill()
 )
 
-# Fill missing values
-final_df = final_df.ffill().bfill()
-
-# Remove duplicates
-final_df.drop_duplicates(inplace=True)
-
-# Sort data
-final_df.sort_values(
-    by=["symbol", "date"],
-    inplace=True
-)
-# Fill missing values
-final_df = final_df.ffill().bfill()
+# Crypto
+final_df["BTC"] = final_df["BTC"].ffill()
+final_df["ETH"] = final_df["ETH"].ffill()
 
 # Remove duplicates
 final_df.drop_duplicates(inplace=True)
@@ -210,18 +212,52 @@ final_df.reset_index(
     inplace=True
 )
 # =========================================
-# REMOVE EXTREME OUTLIERS
+# FIX PRICE LOGIC ISSUE
 # =========================================
-print("\nTOP 20 POSITIVE RETURNS:")
-print(
-    final_df.nlargest(20, "daily_return")
-    [["symbol", "date", "daily_return"]]
+
+mask = final_df["low"] > final_df["open"]
+
+final_df.loc[mask, "low"] = (
+    final_df.loc[mask, ["open", "low"]]
+    .min(axis=1)
 )
 
-print("\nTOP 20 NEGATIVE RETURNS:")
 print(
-    final_df.nsmallest(20, "daily_return")
-    [["symbol", "date", "daily_return"]]
+    "Rows fixed (low > open):",
+    mask.sum()
+)
+
+# =========================================
+# MACRO DATA CHECK
+# =========================================
+
+macro_cols = [
+    "gold_price",
+    "inflation_rate",
+    "BTC",
+    "ETH"
+]
+
+print("\nMACRO UNIQUENESS CHECK:")
+
+print(
+    final_df
+    .groupby("date")[macro_cols]
+    .nunique()
+    .max()
+)
+
+
+# =========================================
+# PRICE LOGIC CHECKS
+# =========================================
+
+print(
+    (final_df["low"] > final_df["open"]).sum()
+)
+
+print(
+    (final_df["high"] < final_df["low"]).sum()
 )
 
 # =========================================
