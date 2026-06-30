@@ -1,0 +1,8 @@
+.env
+.venv
+.vscode
+pandas-da
+*.csv
+*.py
+pd-venv
+pd-venv-w
