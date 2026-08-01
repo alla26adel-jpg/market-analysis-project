@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "demo macro financial"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4ea1507d-d060-476e-98ed-9b1074a97138"
+  }
+}
