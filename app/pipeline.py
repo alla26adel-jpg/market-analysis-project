@@ -108,8 +108,20 @@ crypto_daily = (
     .reset_index()
 )
 
-print("\nCRYPTO DAILY SAMPLE:")
-print(crypto_daily.head())
+print("\nFIRST 20 ETH VALUES IN CRYPTO_DAILY:")
+print(
+    crypto_daily[
+        ["date", "ETH"]
+    ].head(20)
+)
+
+print("\nLAST ETH VALUES BEFORE 2017-11-09:")
+print(
+    crypto_daily[
+        crypto_daily["date"] < "2017-11-09"
+    ][["date", "ETH"]]
+    .tail(20)
+)
 
 # =========================================
 # MERGE DATA

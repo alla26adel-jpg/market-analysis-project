@@ -10,7 +10,7 @@ The pipeline integrates multiple APIs including:
 - FRED API
 - LiveCoinWatch API
 
-The dataset contains daily synchronized market data from 2017 to 2025 with over 900,000 rows and multiple engineered financial indicators.
+The dataset contains daily synchronized market data from 2018to 2025 with over 900,000 rows and multiple engineered financial indicators.
 
 ---
 
@@ -41,9 +41,9 @@ The dataset contains daily synchronized market data from 2017 to 2025 with over 
 | Metric | Value |
 |---|---|
 | Total Rows | 961,502 |
-| Total Columns | 17 |
+| Total Columns | 19 |
 | Frequency | Daily |
-| Date Range | 2017–2025 |
+| Date Range | 2018–2025 |
 | Database | SQL Server |
 
 ---

@@ -1,0 +1,16 @@
+st.markdown("""
+<style>
+
+.stApp {
+    background-color: #0B1020;
+    color: white;
+}
+
+[data-testid="stMetric"] {
+    background-color: #151B2E;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+</style>
+""", unsafe_allow_html=True)

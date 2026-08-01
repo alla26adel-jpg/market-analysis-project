@@ -1,44 +1,93 @@
-import yfinance as yf
+import requests
 import pandas as pd
+
 
 def fetch_crypto():
 
-    cryptos = [
-        "BTC-USD",
-        "ETH-USD",
-        "BNB-USD",
-        "SOL-USD",
-        "XRP-USD",
-        "ADA-USD",
-        "DOGE-USD"
-    ]
+    coins = {
+        "bitcoin": "BTC",
+        "ethereum": "ETH"
+    }
 
     all_data = []
 
-    for coin in cryptos:
+    for coin_id, symbol in coins.items():
 
-        print(f"Downloading {coin}...")
+        print(f"Downloading {symbol} from CoinGecko...")
 
-        df = yf.download(
-            coin,
-            start="2017-01-01",
-            end="2025-01-01",
-            progress=False
+        url = (
+            f"https://api.coingecko.com/api/v3/coins/"
+            f"{coin_id}/market_chart"
         )
 
-        if df.empty:
-            continue
+        params = {
+            "vs_currency": "usd",
+            "days": "max"
+        }
 
-        df = df.reset_index()
+        response = requests.get(
+            url,
+            params=params,
+            timeout=30
+        )
 
-        df = df[["Date", "Close"]]
+        print("Status Code:", response.status_code)
 
-        df.columns = ["date", "crypto_price"]
+        data = response.json()
 
-        df["symbol"] = coin.replace("-USD", "")
+        print("Response Sample:")
+        print(data)
+
+        if "prices" not in data:
+            raise Exception(
+                f"CoinGecko Error for {symbol}: {data}"
+            )
+
+        prices = data["prices"]
+
+        df = pd.DataFrame(
+            prices,
+            columns=[
+                "timestamp",
+                "crypto_price"
+            ]
+        )
+
+        df["date"] = pd.to_datetime(
+            df["timestamp"],
+            unit="ms"
+        ).dt.date
+
+        df["date"] = pd.to_datetime(
+            df["date"]
+        )
+
+        df["symbol"] = symbol
+
+        df = (
+            df.groupby(
+                "date",
+                as_index=False
+            )
+            .last()
+        )
+
+        df = df[
+            [
+                "date",
+                "crypto_price",
+                "symbol"
+            ]
+        ]
 
         all_data.append(df)
 
-    final_df = pd.concat(all_data, ignore_index=True)
+    final_df = pd.concat(
+        all_data,
+        ignore_index=True
+    )
+
+    print("\nCRYPTO SAMPLE:")
+    print(final_df.head())
 
     return final_df
